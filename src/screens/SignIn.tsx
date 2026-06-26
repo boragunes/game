@@ -6,8 +6,10 @@ import { getSupabase } from '@/lib/supabase';
 export default function SignIn() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
+  const [code, setCode] = useState('');
   const [err, setErr] = useState('');
   const [loading, setLoading] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   async function send() {
     const supa = getSupabase();
@@ -16,11 +18,26 @@ export default function SignIn() {
     setErr('');
     const { error } = await supa.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: window.location.origin, shouldCreateUser: true },
     });
     setLoading(false);
     if (error) setErr(error.message);
     else setSent(true);
+  }
+
+  async function verify() {
+    const supa = getSupabase();
+    if (!supa || !code.trim()) return;
+    setVerifying(true);
+    setErr('');
+    const { error } = await supa.auth.verifyOtp({
+      email: email.trim(),
+      token: code.trim(),
+      type: 'email',
+    });
+    setVerifying(false);
+    if (error) setErr(error.message);
+    // success → AuthGate's auth listener swaps to the app
   }
 
   return (
@@ -33,17 +50,7 @@ export default function SignIn() {
         <p className="mt-2 font-body text-xl text-parchment/70">Sign in to sync your saga across devices.</p>
       </div>
 
-      {sent ? (
-        <Panel parchment className="text-center">
-          <p className="font-display text-[11px] text-wood-dark">Check your email</p>
-          <p className="mt-2 font-body text-lg text-ink/80">
-            We sent a magic sign-in link to <b>{email}</b>. Open it on this device.
-          </p>
-          <Button variant="ghost" className="mt-4" onClick={() => setSent(false)}>
-            Use a different email
-          </Button>
-        </Panel>
-      ) : (
+      {!sent ? (
         <div className="space-y-3">
           <Field label="Email">
             <TextInput
@@ -57,10 +64,46 @@ export default function SignIn() {
           </Field>
           {err && <p className="font-body text-base text-hp">{err}</p>}
           <Button variant="gold" full disabled={loading || !email.trim()} onClick={() => void send()}>
-            {loading ? 'Sending…' : 'Send magic link'}
+            {loading ? 'Sending…' : 'Send sign-in code'}
           </Button>
           <p className="text-center font-body text-base text-parchment/45">
-            No password needed — we email you a one-tap link.
+            We email you a one-time code (and a tap link).
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <Panel parchment className="text-center">
+            <p className="font-display text-[11px] text-wood-dark">Check your email</p>
+            <p className="mt-2 font-body text-lg text-ink/80">
+              Sent to <b>{email}</b>. On a phone, enter the 6-digit code below (most reliable for the home-screen app).
+            </p>
+          </Panel>
+
+          <Field label="6-digit code">
+            <TextInput
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="123456"
+              className="text-center tracking-[0.4em]"
+            />
+          </Field>
+          {err && <p className="font-body text-base text-hp">{err}</p>}
+          <Button variant="gold" full disabled={verifying || code.length < 6} onClick={() => void verify()}>
+            {verifying ? 'Verifying…' : 'Verify code'}
+          </Button>
+
+          <div className="flex items-center justify-between">
+            <button onClick={() => { setSent(false); setCode(''); setErr(''); }} className="font-body text-base text-parchment/50 underline">
+              Use a different email
+            </button>
+            <button onClick={() => void send()} className="font-body text-base text-gold underline">
+              Resend
+            </button>
+          </div>
+          <p className="text-center font-body text-sm text-parchment/40">
+            (Tapping the email link also works in Safari — but the code is best for the installed app.)
           </p>
         </div>
       )}
