@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'VT323', monospace;
+  background-color: #1c150e;
+  color: #efdcab;
+  /* Stop iOS from auto-zooming font sizes */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+  user-select: none;
+}
+
+/* Crisp pixel art everywhere */
+img,
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Allow selection where it actually matters (inputs) */
+input,
+textarea {
+  user-select: text;
+  font-family: 'VT323', monospace;
+}
+
+/* iOS: prevent auto-zoom on focus by keeping inputs >= 16px */
+input,
+textarea,
+select,
+button {
+  font-size: 16px;
+}
+
+@layer components {
+  /* Nine-slice-ish wooden RPG panel */
+  .rr-panel {
+    @apply relative rounded-md border-[3px] border-wood-dark bg-panel shadow-pixel;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.18));
+  }
+
+  .rr-panel-parchment {
+    @apply relative rounded-md border-[3px] border-wood-dark text-ink shadow-pixel;
+    background-color: #efdcab;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.08));
+  }
+
+  /* Chunky pixel button */
+  .rr-btn {
+    @apply relative inline-flex select-none items-center justify-center gap-2 rounded-md
+           border-[3px] border-wood-dark bg-wood px-4 py-3 font-ui text-sm uppercase
+           tracking-wide text-parchment-light shadow-pixel transition-transform
+           active:translate-y-[3px] active:shadow-pixel-sm;
+  }
+  .rr-btn-gold {
+    @apply rr-btn border-[#7a5a17] text-ink;
+    background-color: #f2c14e;
+    background-image: linear-gradient(180deg, #ffd76b, #e0a72f);
+  }
+  .rr-btn-danger {
+    @apply rr-btn border-[#6e2422];
+    background-color: #b3403e;
+    background-image: linear-gradient(180deg, #d4504e, #962f2d);
+  }
+  .rr-btn-ghost {
+    @apply rr-btn border-wood-light bg-transparent text-parchment shadow-none active:translate-y-0;
+  }
+
+  .rr-chip {
+    @apply inline-flex items-center gap-1 rounded border-2 border-wood-dark bg-panel-light
+           px-2 py-1 font-ui text-[10px] uppercase tracking-wide;
+  }
+}
+
+@layer utilities {
+  .pad-safe-top {
+    padding-top: var(--safe-top);
+  }
+  .pad-safe-bottom {
+    padding-bottom: var(--safe-bottom);
+  }
+  .text-shadow-pixel {
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+  }
+  .text-stroke {
+    -webkit-text-stroke: 1px rgba(0, 0, 0, 0.55);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Themed scrollbar for desktop */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #1c150e;
+}
+::-webkit-scrollbar-thumb {
+  background: #5a3a20;
+  border: 2px solid #1c150e;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

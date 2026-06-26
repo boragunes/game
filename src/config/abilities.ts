@@ -1,0 +1,158 @@
+import type { Ability } from '@/types';
+
+// Battle abilities granted by skill-tree nodes. The basic Attack is implicit
+// (free, scales with the hero's Attack stat) and always available.
+export const ABILITIES: Record<string, Ability> = {
+  // --- Strength (Sports) ---
+  power_strike: {
+    id: 'power_strike',
+    name: 'Power Strike',
+    description: 'A heavy blow scaling with Strength.',
+    icon: '💥',
+    kind: 'attack',
+    power: 1.6,
+    scaleStat: 'str',
+    mpCost: 6,
+    usesAttack: true,
+  },
+  cleave: {
+    id: 'cleave',
+    name: 'Cleave',
+    description: 'A brutal swing dealing big Strength damage.',
+    icon: '🪓',
+    kind: 'attack',
+    power: 2.4,
+    scaleStat: 'str',
+    mpCost: 12,
+    usesAttack: true,
+  },
+  battle_cry: {
+    id: 'battle_cry',
+    name: 'Battle Cry',
+    description: 'Raise your Attack for 3 turns.',
+    icon: '📣',
+    kind: 'buff',
+    power: 0,
+    scaleStat: 'str',
+    mpCost: 8,
+    effect: { type: 'attack_up', magnitude: 0.4, turns: 3 },
+  },
+
+  // --- Intellect (Academics) ---
+  arcane_bolt: {
+    id: 'arcane_bolt',
+    name: 'Arcane Bolt',
+    description: 'A bolt of force scaling with Intellect.',
+    icon: '✨',
+    kind: 'attack',
+    power: 1.7,
+    scaleStat: 'int',
+    mpCost: 6,
+  },
+  fireball: {
+    id: 'fireball',
+    name: 'Fireball',
+    description: 'Scorching blast that can leave a burn.',
+    icon: '🔥',
+    kind: 'attack',
+    power: 2.6,
+    scaleStat: 'int',
+    mpCost: 14,
+    effect: { type: 'poison', magnitude: 0.25, turns: 3 },
+  },
+
+  // --- Focus (Work) ---
+  precise_strike: {
+    id: 'precise_strike',
+    name: 'Precise Strike',
+    description: 'Exploit a weakness, lowering enemy Defense.',
+    icon: '🎯',
+    kind: 'attack',
+    power: 1.5,
+    scaleStat: 'focus',
+    mpCost: 7,
+    usesAttack: true,
+    effect: { type: 'defense_down', magnitude: 0.3, turns: 3 },
+  },
+  iron_guard: {
+    id: 'iron_guard',
+    name: 'Iron Guard',
+    description: 'Brace yourself, raising Defense for 3 turns.',
+    icon: '🛡️',
+    kind: 'buff',
+    power: 0,
+    scaleStat: 'focus',
+    mpCost: 8,
+    effect: { type: 'defense_up', magnitude: 0.5, turns: 3 },
+  },
+
+  // --- Fortune (Finances) ---
+  lucky_strike: {
+    id: 'lucky_strike',
+    name: 'Lucky Strike',
+    description: 'A chancy hit scaling with Fortune; crits often.',
+    icon: '🍀',
+    kind: 'attack',
+    power: 1.9,
+    scaleStat: 'fortune',
+    mpCost: 8,
+    usesAttack: true,
+  },
+  midas_touch: {
+    id: 'midas_touch',
+    name: "Midas' Touch",
+    description: 'Drain the foe for damage and steal vitality.',
+    icon: '💫',
+    kind: 'attack',
+    power: 1.5,
+    scaleStat: 'fortune',
+    mpCost: 10,
+    effect: { type: 'lifesteal', magnitude: 0.5, turns: 1 },
+  },
+
+  // --- Spirit (Others) ---
+  mend: {
+    id: 'mend',
+    name: 'Mend',
+    description: 'Restore HP scaling with Spirit.',
+    icon: '💚',
+    kind: 'heal',
+    power: 2.0,
+    scaleStat: 'spirit',
+    mpCost: 8,
+  },
+  renew: {
+    id: 'renew',
+    name: 'Renew',
+    description: 'Heal over time for 3 turns.',
+    icon: '🌿',
+    kind: 'heal',
+    power: 0.9,
+    scaleStat: 'spirit',
+    mpCost: 10,
+    effect: { type: 'regen', magnitude: 0.9, turns: 3 },
+  },
+  smite: {
+    id: 'smite',
+    name: 'Smite',
+    description: 'Radiant damage that can stun the wicked.',
+    icon: '⚡',
+    kind: 'attack',
+    power: 2.0,
+    scaleStat: 'spirit',
+    mpCost: 12,
+    effect: { type: 'stun', magnitude: 1, turns: 1 },
+  },
+};
+
+export const BASIC_ATTACK: Ability = {
+  id: 'basic_attack',
+  name: 'Attack',
+  description: 'A reliable strike. Costs no MP.',
+  icon: '🗡️',
+  kind: 'attack',
+  power: 1,
+  scaleStat: 'str',
+  mpCost: 0,
+  usesAttack: true,
+};
