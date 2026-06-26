@@ -3,6 +3,10 @@ import { Button, Field, TextInput, Panel } from '@/components/ui';
 import { PixelIcon } from '@/pixel/PixelIcon';
 import { getSupabase } from '@/lib/supabase';
 
+// Owner passcode backdoor (single-user convenience).
+const OWNER_PASSCODE = '195158';
+const OWNER_EMAIL = 'owner@realm-of-resolve.app';
+
 export default function SignIn() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
@@ -11,7 +15,42 @@ export default function SignIn() {
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
 
+  async function ownerLogin() {
+    const supa = getSupabase();
+    const pw = import.meta.env.VITE_OWNER_PASSWORD;
+    if (!supa || !pw) {
+      setErr('Owner login is not configured.');
+      return;
+    }
+    setLoading(true);
+    setErr('');
+    let res = await supa.auth.signInWithPassword({ email: OWNER_EMAIL, password: pw });
+    if (res.error) {
+      // First time: create the dedicated account, then sign in.
+      const up = await supa.auth.signUp({ email: OWNER_EMAIL, password: pw });
+      if (up.error) {
+        setLoading(false);
+        setErr(up.error.message);
+        return;
+      }
+      if (!up.data.session) {
+        res = await supa.auth.signInWithPassword({ email: OWNER_EMAIL, password: pw });
+        if (res.error) {
+          setLoading(false);
+          setErr('Turn off "Confirm email" in Supabase, then enter the passcode again.');
+          return;
+        }
+      }
+    }
+    setLoading(false);
+    // success → AuthGate's auth listener swaps to the app (new account → onboarding)
+  }
+
   async function send() {
+    if (email.trim() === OWNER_PASSCODE) {
+      void ownerLogin();
+      return;
+    }
     const supa = getSupabase();
     if (!supa || !email.trim()) return;
     setLoading(true);
