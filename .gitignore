@@ -10,3 +10,6 @@ dist-ssr
 !.vscode/extensions.json
 *.log
 .vercel
+
+# Local secrets / notes (never commit)
+VERCEL_ENV.txt
